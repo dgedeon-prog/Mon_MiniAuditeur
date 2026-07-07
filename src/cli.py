@@ -26,14 +26,35 @@ def parse_args():
 
     return parser.parse_args()
 
-
 def run():
+
     args = parse_args()
 
+    start_port, end_port = map(int, args.ports.split("-"))
+
     print("====================================")
-    print(" MiniAuditeur - Audit de sécurité")
+    print(" MiniAuditeur")
     print("====================================")
 
-    print(f"Cible : {args.target}")
-    print(f"Ports : {args.ports}")
-    print(f"Rapport : {args.output}")
+    open_ports = scan_ports(
+        args.target,
+        start_port,
+        end_port
+    )
+
+    print("\nRésumé")
+
+    if open_ports:
+
+        print("Ports ouverts :")
+
+        for port in open_ports:
+
+            print(f"- {port}")
+
+    else:
+
+        print("Aucun port ouvert trouvé.")
+
+from src.port_scanner import scan_ports
+
