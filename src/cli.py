@@ -1,5 +1,8 @@
 import argparse
 
+from src.port_scanner import scan_ports
+from src.http_analyzer import analyze_url
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -26,15 +29,23 @@ def parse_args():
 
     return parser.parse_args()
 
-def run():
 
+def run():
     args = parse_args()
 
+    # Découpage de la plage de ports
     start_port, end_port = map(int, args.ports.split("-"))
 
     print("====================================")
-    print(" MiniAuditeur")
+    print("      MiniAuditeur")
     print("====================================")
+
+    print(f"\nCible : {args.target}")
+    print(f"Plage de ports : {start_port}-{end_port}")
+
+    # ==========================
+    # MODULE 1 : Scanner de ports
+    # ==========================
 
     open_ports = scan_ports(
         args.target,
@@ -42,19 +53,41 @@ def run():
         end_port
     )
 
-    print("\nRésumé")
+    print("\n========== Résumé du scan ==========")
 
     if open_ports:
-
         print("Ports ouverts :")
-
         for port in open_ports:
-
-            print(f"- {port}")
-
+            print(f" - {port}")
     else:
-
         print("Aucun port ouvert trouvé.")
 
-from src.port_scanner import scan_ports
+    # ==========================
+    # MODULE 2 : Analyse HTTP
+    # ==========================
 
+    print("\n========== Analyse HTTP ==========")
+
+    url = f"https://{args.target}"
+
+    http_result = analyze_url(url)
+
+    if "error" in http_result:
+        print(f"Erreur : {http_result['error']}")
+    else:
+        print(f"URL analysée : {http_result['url']}")
+        print(f"Code HTTP : {http_result['status_code']}")
+        print(
+            f"Score de sécurité : "
+            f"{http_result['score']}/{http_result['max_score']}"
+        )
+
+        print("\nEn-têtes de sécurité :")
+
+        for header, present in http_result["headers"].items():
+
+            statut = "Présent ✅" if present else "Absent ❌"
+
+            print(f"{header} : {statut}")
+
+    print("\nAudit terminé.")
